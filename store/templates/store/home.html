@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My E-Commerce Store</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        header {
+            background: #222;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .main-nav {
+            background: #333;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .main-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+        }
+
+        .main-nav a:hover {
+            color: #ffcc00;
+        }
+
+        .main-nav button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .container {
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .products {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .product {
+            background: white;
+            padding: 25px;
+            width: 230px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+        }
+
+        .product:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+        }
+
+        .product h3 {
+            color: #222;
+            font-size: 20px;
+        }
+
+        .product p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .product button {
+            background: #222;
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .product button:hover {
+            background: #555;
+        }
+
+        input {
+            padding: 11px;
+            width: 250px;
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-button {
+            padding: 11px 18px;
+            background: #222;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #555;
+        }
+
+        @media (max-width: 600px) {
+            .main-nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .product {
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .container {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>My E-Commerce Store</h1>
+    <p>Welcome to Online Shopping</p>
+</header>
+
+<nav class="main-nav">
+
+    <a href="/">Home</a>
+    <a href="#">Products</a>
+    <a href="{% url 'cart' %}">Cart</a>
+
+    {% if user.is_authenticated %}
+
+        <span style="color: white;">
+            Welcome, {{ user.username }}!
+        </span>
+
+        <a href="{% url 'order_history' %}">My Orders</a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+
+    {% endif %}
+
+</nav>
+
+<div class="container">
+
+    <h2>Our Products</h2>
+
+    <!-- Product Search -->
+    <form method="GET" action="{% url 'home' %}">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search products..."
+            value="{{ query|default:'' }}"
+        >
+
+        <button type="submit" class="search-button">
+            Search
+        </button>
+    </form>
+
+    <div class="products">
+
+        {% for product in products %}
+
+        <div class="product">
+
+            <h3>
+                <a href="{% url 'product_detail' product.id %}"
+                   style="color: black; text-decoration: none;">
+                    {{ product.name }}
+                </a>
+            </h3>
+
+            <p>{{ product.description }}</p>
+
+            <p>Price: ₹{{ product.price }}</p>
+
+            {% if product.stock > 0 %}
+
+                <p style="color: green; font-weight: bold;">
+                    In Stock ({{ product.stock }} available)
+                </p>
+
+                <a href="{% url 'add_to_cart' product.id %}">
+                    <button type="button">Add to Cart</button>
+                </a>
+
+            {% else %}
+
+                <p style="color: red; font-weight: bold;">
+                    Out of Stock
+                </p>
+
+                <button disabled
+                        style="background: gray; cursor: not-allowed;">
+                    Out of Stock
+                </button>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+            <p>No products available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

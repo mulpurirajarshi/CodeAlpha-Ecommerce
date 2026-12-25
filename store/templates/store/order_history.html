@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+
+        .order {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>My Order History</h1>
+
+    {% if orders %}
+        {% for order in orders %}
+            <div class="order">
+                <h3>Order ID: {{ order.id }}</h3>
+                <p>Total: ₹{{ order.total_price }}</p>
+                <p>Payment Method: {{ order.payment_method }}</p>
+                <p>Payment Status: {{ order.payment_status }}</p>
+                <p>Order Date: {{ order.order_date }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>You have not placed any orders yet.</p>
+    {% endif %}
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>
